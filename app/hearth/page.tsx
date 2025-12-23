@@ -1,0 +1,20 @@
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import { getPosts } from '@/app/actions/posts';
+import { getGroups } from '@/app/actions/groups';
+import HearthFeed from './hearth-feed';
+
+// Force dynamic since feed changes
+export const dynamic = 'force-dynamic';
+
+export default async function HearthPage() {
+  const session = await auth();
+  if (!session?.user) {
+    redirect('/login');
+  }
+
+  const posts = await getPosts();
+  const groups = await getGroups();
+
+  return <HearthFeed initialPosts={posts} groups={groups} currentUser={session.user} />;
+}
