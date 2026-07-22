@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -8,47 +8,47 @@ const MONGODB_URI = process.env.MONGODB_URI;
  * during API Route usage.
  */
 interface MongooseCache {
-  conn: mongoose.Connection | null;
-  promise: Promise<mongoose.Connection> | null;
+	conn: mongoose.Connection | null;
+	promise: Promise<mongoose.Connection> | null;
 }
 
-// @ts-ignore
+// @ts-expect-error
 let cached: MongooseCache = global.mongoose;
 
 if (!cached) {
-  // @ts-ignore
-  cached = global.mongoose = { conn: null, promise: null };
+	// @ts-expect-error
+	cached = global.mongoose = { conn: null, promise: null };
 }
 
 async function dbConnect() {
-  if (cached.conn) {
-    return cached.conn;
-  }
+	if (cached.conn) {
+		return cached.conn;
+	}
 
-  if (!MONGODB_URI) {
-    throw new Error(
-      'Please define the MONGODB_URI environment variable inside .env.local'
-    );
-  }
+	if (!MONGODB_URI) {
+		throw new Error(
+			"Please define the MONGODB_URI environment variable inside .env.local",
+		);
+	}
 
-  if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-    };
+	if (!cached.promise) {
+		const opts = {
+			bufferCommands: false,
+		};
 
-    cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
-      return mongoose.connection;
-    });
-  }
-  
-  try {
-    cached.conn = await cached.promise;
-  } catch (e) {
-    cached.promise = null;
-    throw e;
-  }
-  
-  return cached.conn;
+		cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
+			return mongoose.connection;
+		});
+	}
+
+	try {
+		cached.conn = await cached.promise;
+	} catch (e) {
+		cached.promise = null;
+		throw e;
+	}
+
+	return cached.conn;
 }
 
 export default dbConnect;
