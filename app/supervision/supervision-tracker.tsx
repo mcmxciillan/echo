@@ -7,12 +7,12 @@ import { Input } from 'baseui/input';
 import { Select } from 'baseui/select';
 import { logHours, getLogs } from '@/app/actions/supervision';
 import dynamic from 'next/dynamic';
-import { CertificatePDF } from '@/components/supervision/CertificatePDF';
+// import { CertificatePDF } from '@/components/supervision/CertificatePDF';
 import { useSession } from 'next-auth/react';
 
-// Dynamically import PDFDownloadLink to avoid server-side rendering issues
-const PDFDownloadLink = dynamic(
-  () => import('@react-pdf/renderer').then((mod) => mod.PDFDownloadLink),
+// Dynamically import PDF Button to fully isolate react-pdf from server build
+const PDFExportButton = dynamic(
+  () => import('@/components/supervision/PDFExportButton'),
   { ssr: false, loading: () => <Button size="compact" disabled>Loading PDF...</Button> }
 );
 
@@ -84,17 +84,7 @@ export default function SupervisionTracker() {
         <>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
                 {session?.user && logs.length > 0 && (
-                    <PDFDownloadLink
-                        document={<CertificatePDF logs={logs} name={session.user.name || 'Clinician'} />}
-                        fileName={`supervision-log-${new Date().toISOString().split('T')[0]}.pdf`}
-                    >
-                        {/* @ts-ignore */}
-                        {({ blob, url, loading, error }) => 
-                            <Button size="compact" isLoading={loading}>
-                                {loading ? 'Generating...' : '📄 Export PDF Report'}
-                            </Button>
-                        }
-                    </PDFDownloadLink>
+                    <PDFExportButton logs={logs} user={session.user} />
                 )}
             </div>
             

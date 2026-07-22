@@ -21,7 +21,9 @@ export default async function ProfilePage() {
       role,
       verified,
       // @ts-ignore
-      mfaEnabled: session.user.mfaEnabled
+      mfaEnabled: session.user.mfaEnabled,
+      // @ts-ignore
+      emailSettings: session.user.emailSettings || { replies: true, messages: true }
     }} />
   );
 }

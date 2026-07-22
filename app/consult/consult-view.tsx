@@ -19,7 +19,8 @@ export default function ConsultView({ posts }: { posts: any[] }) {
           <HeadingLevel>
             <Heading>The Consult Wing</Heading>
           </HeadingLevel>
-          <Button onClick={() => setIsVideoOpen(true)} size="compact">📹 Start Video Consult</Button>
+          {/* Video Consults Hidden for Beta */}
+          {/* <Button onClick={() => setIsVideoOpen(true)} size="compact">📹 Start Video Consult</Button> */}
        </div>
 
        <VideoRoom isOpen={isVideoOpen} onClose={() => setIsVideoOpen(false)} />

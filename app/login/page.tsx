@@ -1,11 +1,11 @@
-'use client';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import LoginForm from './login-form';
 
-import dynamic from 'next/dynamic';
-
-const LoginForm = dynamic(() => import('./login-form'), {
-  ssr: false,
-});
-
-export default function LoginPage() {
+export default async function LoginPage() {
+  const session = await auth();
+  if (session?.user) {
+    redirect('/hearth');
+  }
   return <LoginForm />;
 }

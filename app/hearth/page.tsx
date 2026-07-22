@@ -15,6 +15,9 @@ export default async function HearthPage() {
 
   const posts = await getPosts();
   const groups = await getGroups();
+  
+  const { getWellnessStatus } = await import('@/app/actions/wellness');
+  const wellnessStatus = await getWellnessStatus();
 
-  return <HearthFeed initialPosts={posts} groups={groups} currentUser={session.user} />;
+  return <HearthFeed initialPosts={posts} groups={groups} currentUser={session.user} wellnessStatus={wellnessStatus} />;
 }

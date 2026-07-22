@@ -5,12 +5,17 @@ import { Button, KIND, SIZE } from 'baseui/button';
 import { ParagraphMedium, LabelSmall } from 'baseui/typography';
 import { Tag, KIND as TagKIND } from 'baseui/tag';
 import { toggleVibe } from '@/app/actions/posts';
+import { StatefulPopover, PLACEMENT } from 'baseui/popover';
+import { StatefulMenu } from 'baseui/menu';
+import ReportModal from '@/components/safety/ReportModal';
+import PostComments from './PostComments';
 
 interface PostProps {
   post: {
     _id: string;
     content: string;
     author: {
+        _id: string;
         firstName: string;
         lastName: string;
         taxonomy: string;
@@ -25,6 +30,7 @@ interface PostProps {
 export default function PostCard({ post }: PostProps) {
   // Optimistic UI could be added here, but for MVP just state
   const [vibes, setVibes] = useState(post.vibes || {});
+  const [isReportOpen, setIsReportOpen] = useState(false);
 
   const handleVibe = async (vibe: string) => {
      await toggleVibe(post._id, vibe);
@@ -37,10 +43,25 @@ export default function PostCard({ post }: PostProps) {
       return vibes[vibe] ? vibes[vibe].length : 0;
   }
 
+  const handleMenuSelect = async (item: any) => {
+      if (item.item.id === 'report') {
+          setIsReportOpen(true);
+      } else if (item.item.id === 'block') {
+          if (confirm('Are you sure you want to block this user? You will no longer see their posts.')) {
+             const { blockUser } = await import('@/app/actions/safety');
+             await blockUser(post.author._id);
+          }
+      } else if (item.item.id === 'hide') {
+          const { hidePost } = await import('@/app/actions/safety');
+          await hidePost(post._id);
+      }
+  };
+
   return (
+    <>
     <div style={{ marginBottom: '16px', border: '1px solid #eee', borderRadius: '8px', backgroundColor: 'white', overflow: 'hidden' }}>
       <div style={{ padding: '24px' }}>
-        <div style={{ marginBottom: '8px', borderBottom: '1px solid #eee', paddingBottom: '8px' }}>
+        <div style={{ marginBottom: '8px', borderBottom: '1px solid #eee', paddingBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
             {post.isAnonymous ? (
                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <LabelSmall>Anonymous</LabelSmall>
@@ -53,7 +74,30 @@ export default function PostCard({ post }: PostProps) {
                     {post.author.verified && <Tag closeable={false} kind={TagKIND.positive}>Verified</Tag>}
                 </div>
             )}
-            <LabelSmall color="#888">{new Date(post.createdAt).toLocaleDateString()}</LabelSmall>
+            
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <LabelSmall color="#888">{new Date(post.createdAt).toLocaleDateString()}</LabelSmall>
+                <StatefulPopover
+                    placement={PLACEMENT.bottomRight}
+                    content={({ close }) => (
+                        <StatefulMenu
+                            items={[
+                                { id: 'report', label: 'Report Post' },
+                                { id: 'block', label: 'Block User' },
+                                { id: 'hide', label: 'Hide Post' },
+                            ]}
+                            onItemSelect={(item) => {
+                                handleMenuSelect(item);
+                                close();
+                            }}
+                        />
+                    )}
+                >
+                    <Button kind={KIND.tertiary} size={SIZE.mini}>
+                        ...
+                    </Button>
+                </StatefulPopover>
+            </div>
         </div>
         
         <ParagraphMedium>
@@ -74,5 +118,19 @@ export default function PostCard({ post }: PostProps) {
          </div>
       </div>
     </div>
+    {/* Comments Section */}
+    <div style={{ marginTop: '-12px', marginBottom: '16px', border: '1px solid #eee', borderTop: 'none', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
+        <React.Suspense fallback={<div style={{padding: '24px'}}>Loading comments...</div>}>
+            <PostComments postId={post._id} />
+        </React.Suspense>
+    </div>
+
+    <ReportModal 
+        isOpen={isReportOpen} 
+        onClose={() => setIsReportOpen(false)} 
+        targetId={post._id} 
+        targetType="Post" 
+    />
+    </>
   );
 }

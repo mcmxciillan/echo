@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 
 // This is a server component
-export default async function PublicProfilePage({ params }: { params: { slug: string } }) {
-  const res = await getPublicProfile(params.slug);
+export default async function PublicProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const res = await getPublicProfile(slug);
 
   if (!res.success || !res.profile) {
     notFound();
@@ -103,7 +104,7 @@ export default async function PublicProfilePage({ params }: { params: { slug: st
   );
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     // A quick fetch for metadata could go here, for now just static
     return {
         title: `Provider Profile | Echo`,

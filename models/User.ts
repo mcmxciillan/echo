@@ -24,6 +24,23 @@ export interface IUser extends mongoose.Document {
   currentChallenge?: string;
   ssoProvider?: string;
   role: 'Provider' | 'Admin';
+  // Safety
+  blockedUsers: mongoose.Schema.Types.ObjectId[];
+  hiddenPosts: mongoose.Schema.Types.ObjectId[];
+  // Wellness
+  wellnessSettings?: {
+      quietMode?: boolean;
+      quietModeEnd?: Date;
+  };
+  wellnessLogs?: {
+      date: Date;
+      score: number;
+      mood: string;
+  }[];
+  emailSettings?: {
+      replies: boolean;
+      messages: boolean;
+  };
   // Public Profile
   bio?: string;
   specialties?: string[];
@@ -103,6 +120,17 @@ const UserSchema = new mongoose.Schema<IUser>({
     enum: ['Provider', 'Admin'],
     default: 'Provider',
   },
+  blockedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  hiddenPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Post' }],
+  wellnessSettings: {
+      quietMode: { type: Boolean, default: false },
+      quietModeEnd: Date,
+  },
+  wellnessLogs: [{
+      date: { type: Date, default: Date.now },
+      score: Number,
+      mood: String,
+  }],
 });
 
 UserSchema.methods.toFHIR = function() {

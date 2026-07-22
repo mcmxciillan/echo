@@ -114,14 +114,36 @@ export async function toggleVibe(postId: string, vibe: string) {
     return { success: true };
 }
 
-export async function getPosts(groupId?: string) {
+export async function getPosts(groupId?: string, search?: string) {
     await dbConnect();
-    const query = groupId ? { group: groupId } : {}; // If no group, fetch global? Or just all public? 
-    // For MVP "Hearth" is global feed, so no group filter means global. 
-    // If we want "Feed" to be only group posts, we'd change this logic.
-    // For now: Fetch all.
+    let query: any = groupId ? { group: groupId } : {};
+
+    if (search) {
+        // Simple regex search for MVP
+        // In production, use MongoDB Text Search or Atlas Search
+        query.content = { $regex: search, $options: 'i' };
+    }
+
+    // Safety Filtering
+    const session = await auth();
+    let safetyQuery = {};
+    if (session?.user) {
+        // @ts-ignore
+        const user = await User.findOne({ npi: session.user.npi });
+        if (user) {
+             const blockedUsers = user.blockedUsers || [];
+             const hiddenPosts = user.hiddenPosts || [];
+             
+             safetyQuery = {
+                 author: { $nin: blockedUsers },
+                 _id: { $nin: hiddenPosts }
+             };
+        }
+    }
+
+    const finalQuery = { ...query, ...safetyQuery };
     
-    const posts = await Post.find(query)
+    const posts = await Post.find(finalQuery)
         .sort({ createdAt: -1 })
         .populate('author', 'firstName lastName taxonomy verified') // Populate author details
         .lean(); // Faster read

@@ -43,7 +43,7 @@ export default function LoginForm() {
           if (result?.error) {
               setError('Invalid or expired link.');
           } else {
-              router.push('/profile');
+              router.push('/hearth');
           }
       } catch (err) {
           setError('Login failed');
@@ -93,7 +93,7 @@ export default function LoginForm() {
             setError('Invalid credentials.');
         }
       } else {
-        router.push('/profile');
+        router.push('/hearth');
       }
     } catch (err: any) {
       setError('An unexpected error occurred');

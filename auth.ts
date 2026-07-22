@@ -105,11 +105,14 @@ export const config = {
   pages: {
     signIn: '/login',
   },
+  session: {
+      strategy: "jwt",
+      maxAge: 900, // 15 minutes
+  },
   callbacks: {
     async session({ session, token }) {
       if (token.sub) {
-        // Fetch fresh user data to get role/verified status
-        await dbConnect(); // Ensure db is connected
+        await dbConnect();
         const user = await User.findOne({ _id: token.sub });
         if (user) {
             // @ts-ignore
@@ -120,14 +123,17 @@ export const config = {
             session.user.taxonomy = user.taxonomy;
             // @ts-ignore
             session.user.verified = user.verified;
+            // @ts-ignore
+            session.user.emailSettings = user.emailSettings;
         }
       }
       return session;
     },
     async jwt({ token, user: userParam }) {
         if (userParam) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            token.sub = (userParam as any)._id as string;
+            // Ensure ID is string
+            // @ts-ignore
+            token.sub = userParam._id.toString();
         }
         return token;
     }

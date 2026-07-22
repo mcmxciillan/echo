@@ -4,6 +4,7 @@ import { Heading, HeadingLevel } from 'baseui/heading';
 import { ParagraphMedium } from 'baseui/typography';
 import { Tag, KIND } from 'baseui/tag';
 import MfaSetup from './mfa-setup';
+import EmailSettings from '@/components/profile/EmailSettings';
 
 interface ProfileViewProps {
   user: {
@@ -14,6 +15,10 @@ interface ProfileViewProps {
     role?: string;
     verified?: boolean;
     mfaEnabled?: boolean;
+    emailSettings?: {
+        replies: boolean;
+        messages: boolean;
+    };
   };
 }
 
@@ -43,6 +48,10 @@ export default function ProfileView({ user }: ProfileViewProps) {
       </div>
 
       <MfaSetup isEnabled={user.mfaEnabled} />
+      
+      {user.emailSettings && (
+          <EmailSettings initialSettings={user.emailSettings} />
+      )}
     </div>
   );
 }

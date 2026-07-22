@@ -21,6 +21,23 @@ export async function sendMessage(recipientId: string, content: string) {
       recipient: recipientId,
       content,
     });
+
+    // Email Notification
+    const recipient = await User.findById(recipientId);
+    if (recipient && recipient.emailSettings?.messages !== false && recipient.email) {
+         await import('@/lib/email').then(async ({ sendEmail, EMAIL_TEMPLATES }) => {
+             await sendEmail({
+                 to: recipient.email,
+                 subject: `New Message from ${sender.firstName}`,
+                 html: EMAIL_TEMPLATES.newMessage(
+                     sender.firstName,
+                     content,
+                     `${process.env.AUTH_TRUST_HOST}/messages`
+                 )
+             });
+         });
+    }
+
     // In a real app we'd revalidate specific conversation paths
     // For now we might not revalidate if just sending
     return { success: true };

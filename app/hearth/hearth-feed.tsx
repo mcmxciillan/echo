@@ -9,20 +9,38 @@ import { Button } from 'baseui/button';
 import { Spinner } from 'baseui/spinner';
 import GroupCreationModal from '@/components/feed/GroupCreationModal';
 import GroupMembersModal from '@/components/feed/GroupMembersModal';
+import WellnessWidget from '@/components/wellness/WellnessWidget';
 
 // Fetcher for SWR
 const fetcher = (url: string) => fetch(url).then(r => r.json());
 
-export default function HearthFeed({ initialPosts = [], groups = [], currentUser }: { initialPosts?: any[], groups?: any[], currentUser?: any }) {
+// ... imports
+import { Input } from 'baseui/input';
+
+export default function HearthFeed({ initialPosts = [], groups = [], currentUser, wellnessStatus }: { initialPosts?: any[], groups?: any[], currentUser?: any, wellnessStatus?: any }) {
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<any>(null);
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+
+  // Search State
+  const [search, setSearch] = useState('');
+  
+  // Custom debounce logic
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   // Infinite Scroll Logic
   const getKey = (pageIndex: number, previousPageData: any) => {
       if (previousPageData && !previousPageData.data.length) return null; // reached end
       // page is 1-based index in our API
-      return `/api/posts?page=${pageIndex + 1}&limit=5`; 
+      const searchParam = debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : '';
+      return `/api/posts?page=${pageIndex + 1}&limit=5${searchParam}`; 
   };
 
   const { data, size, setSize, isLoading, isValidating } = useSWRInfinite(getKey, fetcher, {
@@ -42,11 +60,24 @@ export default function HearthFeed({ initialPosts = [], groups = [], currentUser
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
+      <WellnessWidget hasTrackedToday={wellnessStatus?.hasTrackedToday} initialQuietMode={wellnessStatus?.quietMode} />
+      
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <HeadingLevel>
             <Heading>The Hearth</Heading>
         </HeadingLevel>
-        <Button onClick={() => setIsGroupModalOpen(true)} size="compact" kind="secondary">+ Create Group</Button>
+        <div style={{ display: 'flex', gap: '12px' }}>
+            <div style={{ width: '250px' }}>
+                <Input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search posts..."
+                    size="compact"
+                    clearable
+                />
+            </div>
+            <Button onClick={() => setIsGroupModalOpen(true)} size="compact" kind="secondary">+ Create Group</Button>
+        </div>
       </div>
       
       {/* Groups List */}

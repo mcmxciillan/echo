@@ -29,65 +29,83 @@ export default function LandingPage() {
       <section style={{ backgroundColor: '#FBF8FD', padding: '80px 20px', textAlign: 'center', flex: 1 }}>
         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
           <HeadingLevel>
-            <Heading style={{ fontFamily: 'var(--font-lora)', fontSize: '48px', color: '#4B2C5E', marginBottom: '24px' }}>
-              The Professional Network for Licensed Clinicians
+            <Heading style={{ fontFamily: 'var(--font-lora)', fontSize: 'clamp(32px, 5vw, 48px)', color: '#4B2C5E', marginBottom: '24px' }}>
+              The Verified Safety Net for Clinicians
             </Heading>
           </HeadingLevel>
           <p style={{ fontSize: '18px', lineHeight: '1.6', color: '#555', marginBottom: '40px' }}>
-            Echo is a verified, secure space for therapists to collaborate, find referrals, and access clinical resources. 
-            No clients. No noise. Just professional connection.
+            Practice is hard. You shouldn't do it alone. Join a secure, anonymous community of verified providers to prevent burnout, consult on cases, and manage your practice risk.
           </p>
-          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Button size="large" onClick={() => router.push('/register')}>
-              Verify my NPI
+              Verify my NPI to Join
             </Button>
             <Button size="large" kind="secondary" onClick={() => window.location.href = '#features'}>
-              Learn More
+              Explore Features
             </Button>
           </div>
         </div>
       </section>
 
       {/* Features Grid */}
-      <section id="features" style={{ padding: '80px 20px', backgroundColor: '#fff' }}>
+      <section id="features" style={{ padding: '60px 20px', backgroundColor: '#fff' }}>
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <h2 style={{ textAlign: 'center', fontFamily: 'var(--font-lora)', fontSize: '32px', marginBottom: '60px', color: '#333' }}>
-            Built for Clinical Excellence
-          </h2>
-          
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '32px' }}>
-            {/* Feature 1 */}
-            <div style={{ border: '1px solid #eee', borderRadius: '8px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '20px', fontFamily: 'var(--font-lora)' }}>Trust & Identity</h3>
-              <p style={{ margin: 0, color: '#666', lineHeight: '1.5' }}>
-                Every member is verified against the NPI registry. Trust that you are speaking with licensed professionals (LCSW, LMFT, PsyD, etc.) in a secure environment.
-              </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '32px' }}>
+            
+            {/* Feature 1: Wellness & Support */}
+            <div style={{ border: '1px solid #eee', borderRadius: '12px', padding: '24px', backgroundColor: '#FAFAFA' }}>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '22px', fontFamily: 'var(--font-lora)', color: '#4B2C5E' }}>Wellness First</h3>
+              <ul style={{ paddingLeft: '20px', color: '#555', lineHeight: '1.6' }}>
+                <li><strong>The Hearth:</strong> Anonymous peer support feed.</li>
+                <li><strong>Burnout Tracker:</strong> Daily pulse check & mood logging.</li>
+                <li><strong>Quiet Mode:</strong> Silence notifications to recover.</li>
+              </ul>
             </div>
 
-            {/* Feature 2 */}
-            <div style={{ border: '1px solid #eee', borderRadius: '8px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '20px', fontFamily: 'var(--font-lora)' }}>The Consult Wing</h3>
-              <p style={{ margin: 0, color: '#666', lineHeight: '1.5' }}>
-                Post clinical cases safely with PHI guardrails. Get perspective from peers, find coverage for your practice, or seek ethical guidance from our AI consultant.
-              </p>
+            {/* Feature 2: Clinical Practice */}
+            <div style={{ border: '1px solid #eee', borderRadius: '12px', padding: '24px', backgroundColor: '#FAFAFA' }}>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '22px', fontFamily: 'var(--font-lora)', color: '#4B2C5E' }}>Clinical Tools</h3>
+              <ul style={{ paddingLeft: '20px', color: '#555', lineHeight: '1.6' }}>
+                <li><strong>Consult Wing:</strong> Secure, PHI-safe case collaboration.</li>
+                <li><strong>Crisis Locator:</strong> Instant local emergency resources.</li>
+                <li><strong>Ethics Bot:</strong> AI guidance on clinical codes.</li>
+              </ul>
             </div>
 
-            {/* Feature 3 */}
-            <div style={{ border: '1px solid #eee', borderRadius: '8px', padding: '24px' }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: '20px', fontFamily: 'var(--font-lora)' }}>Ecosystem</h3>
-              <p style={{ margin: 0, color: '#666', lineHeight: '1.5' }}>
-                Access a shared vault of worksheets, track your CEU hours, and build your referral network with secure direct messaging.
-              </p>
+            {/* Feature 3: Practice Management */}
+            <div style={{ border: '1px solid #eee', borderRadius: '12px', padding: '24px', backgroundColor: '#FAFAFA' }}>
+              <h3 style={{ margin: '0 0 16px 0', fontSize: '22px', fontFamily: 'var(--font-lora)', color: '#4B2C5E' }}>Practice Operations</h3>
+              <ul style={{ paddingLeft: '20px', color: '#555', lineHeight: '1.6' }}>
+                <li><strong>Coverage Finder:</strong> Find coverage for leave.</li>
+                <li><strong>Supervision Tracker:</strong> Log and sign off hours.</li>
+                <li><strong>Offline Ready:</strong> Works when the internet doesn't.</li>
+              </ul>
             </div>
+
           </div>
         </div>
       </section>
 
+      {/* Trust & Safety Banner */}
+      <section style={{ padding: '60px 20px', backgroundColor: '#4B2C5E', color: 'white', textAlign: 'center' }}>
+          <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+              <h2 style={{ fontFamily: 'var(--font-lora)', fontSize: '24px', marginBottom: '16px' }}>Built on Trust</h2>
+              <p style={{ fontSize: '16px', opacity: 0.9, lineHeight: '1.6', marginBottom: '24px' }}>
+                  Every member is identity-verified via NPI. Our community guidelines enforce safety, and our moderation tools ensure Echo remains a restorative space.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', opacity: 0.8, fontSize: '14px' }}>
+                 <span>✓ HIPAA Compliant Architecture</span>
+                 <span>✓ Encrypted Messaging</span>
+                 <span>✓ Verified Providers Only</span>
+              </div>
+          </div>
+      </section>
+
       {/* Footer */}
-      <footer style={{ backgroundColor: '#4B2C5E', color: 'white', padding: '40px 20px', textAlign: 'center' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+      <footer style={{ backgroundColor: '#331B42', color: 'white', padding: '40px 20px', textAlign: 'center', paddingBottom: '100px' }}>
+        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
              <span style={{ fontWeight: 'bold', fontFamily: 'var(--font-lora)', fontSize: '20px' }}>Echo</span>
-             <span style={{ fontSize: '14px', opacity: 0.8 }}>© 2024 Echo Network. All rights reserved.</span>
+             <span style={{ fontSize: '14px', opacity: 0.6 }}>© 2024 Echo Network. All rights reserved.</span>
         </div>
       </footer>
     </div>
