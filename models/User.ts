@@ -47,6 +47,8 @@ export interface IUser extends mongoose.Document {
   insuranceAccepted?: string[];
   publicProfileEnabled?: boolean;
   slug?: string;
+  stripeConnectId?: string;
+  stripeConnectDetailsSubmitted?: boolean;
   toFHIR(): Practitioner;
 }
 
@@ -131,6 +133,8 @@ const UserSchema = new mongoose.Schema<IUser>({
       score: Number,
       mood: String,
   }],
+  stripeConnectId: { type: String },
+  stripeConnectDetailsSubmitted: { type: Boolean, default: false },
 });
 
 UserSchema.methods.toFHIR = function() {
